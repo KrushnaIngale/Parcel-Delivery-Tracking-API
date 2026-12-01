@@ -145,6 +145,20 @@ with tab_create:
 # --- Tab 3: Track & Update Status ---
 with tab_track:
     st.subheader("Track Shipment & Update Status")
+
+    ok_all, all_shipments = api_request("GET", api_url, "/shipments")
+    if ok_all and all_shipments:
+        with st.expander("All Shipments (newest first)", expanded=False):
+            st.dataframe(all_shipments, use_container_width=True, hide_index=True)
+
+        tracking_options = [""] + [
+            f"{s['tracking_number']} — {s['order_id']} ({s['current_status']})"
+            for s in all_shipments
+        ]
+        selected_option = st.selectbox("Quick-select a shipment", options=tracking_options)
+        if selected_option:
+            st.session_state.active_tracking_number = selected_option.split(" — ")[0]
+
     tracking_input = st.text_input(
         "Tracking Number",
         value=st.session_state.active_tracking_number,

@@ -110,6 +110,16 @@ def create_shipment(shipment: schemas.ShipmentCreate, db: Session = Depends(get_
     return new_shipment
 
 
+@router.get("", response_model=list[schemas.ShipmentResponse])
+def list_shipments(db: Session = Depends(get_db)):
+    """Return all shipments ordered from newest to oldest."""
+    return (
+        db.query(models.Shipment)
+        .order_by(models.Shipment.created_at.desc(), models.Shipment.id.desc())
+        .all()
+    )
+
+
 @router.get("/exceptions", response_model=schemas.DelayedShipmentsResponse)
 def get_delayed_shipments(db: Session = Depends(get_db)):
     """Find shipments that are past expected_delivery and not yet DELIVERED."""
