@@ -1,3 +1,4 @@
+import os
 from datetime import date, datetime, time, timedelta, timezone
 
 import httpx
@@ -9,7 +10,7 @@ st.set_page_config(
     layout="wide",
 )
 
-DEFAULT_API_URL = "http://127.0.0.1:8000"
+DEFAULT_API_URL = os.getenv("API_URL", "https://parcel-delivery-tracking-api.onrender.com")
 STATUS_OPTIONS = [
     "PICKED_UP",
     "IN_TRANSIT",
@@ -23,7 +24,7 @@ def api_request(method: str, base_url: str, path: str, json: dict | None = None)
     """Send an HTTP request to the FastAPI backend and return (ok, data_or_error)."""
     url = f"{base_url.rstrip('/')}{path}"
     try:
-        response = httpx.request(method, url, json=json, timeout=5.0)
+        response = httpx.request(method, url, json=json, timeout=30.0)
     except httpx.RequestError as exc:
         return False, f"Could not reach API at {base_url}. Is Uvicorn running? ({exc})"
 
