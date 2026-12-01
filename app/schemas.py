@@ -17,6 +17,8 @@ class ShipmentStatus(str, Enum):
 # --- Carrier Schemas ---
 
 class CarrierCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(..., min_length=1, max_length=100)
     base_rate: Decimal = Field(..., ge=0)
     per_kg_rate: Decimal = Field(..., ge=0)
@@ -49,6 +51,8 @@ class TrackingEventResponse(BaseModel):
 # --- Shipment Schemas ---
 
 class ShipmentCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     order_id: str = Field(..., min_length=1, max_length=100)
     carrier_id: int = Field(..., gt=0)
     weight_kg: Decimal = Field(..., gt=0)
@@ -57,6 +61,8 @@ class ShipmentCreate(BaseModel):
 
 
 class ShipmentStatusUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     status: ShipmentStatus
     location: str = Field(..., min_length=1, max_length=150)
     description: str = Field(..., min_length=1, max_length=255)

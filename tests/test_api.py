@@ -254,3 +254,24 @@ def test_transaction_rollback_when_tracking_event_fails(client, db_session, monk
     check_res = client.get(f"/shipments/{trk}")
     assert check_res.status_code == 200
     assert check_res.json()["current_status"] == "CREATED"
+
+
+def test_blank_whitespace_input_rejected(client):
+    res = client.post(
+        "/carriers",
+        json={
+            "name": "   ",
+            "base_rate": 50,
+            "per_kg_rate": 20,
+            "max_weight_kg": 30,
+        },
+    )
+    assert res.status_code == 422
+
+
+def test_shipping_cost_rounded_to_two_decimals(client):
+    carrier = create_sample_carrier(client, base_rate="10.00", per_kg_rate="10.50", max_weight_kg="30")
+    res = create_sample_shipment(client, carrier_id=carrier["id"], order_id="ORD-ROUND", weight_kg="2.25")
+    assert res.status_code == 201
+    # 10.00 + (2.25 * 10.50) = 33.625 -> rounds to 33.63
+    assert Decimal(res.json()["shipping_cost"]) == Decimal("33.63")

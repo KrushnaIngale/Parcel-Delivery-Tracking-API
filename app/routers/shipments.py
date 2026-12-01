@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
@@ -60,8 +61,16 @@ def create_shipment(shipment: schemas.ShipmentCreate, db: Session = Depends(get_
             ),
         )
 
-    shipping_cost = carrier.base_rate + (shipment.weight_kg * carrier.per_kg_rate)
+    shipping_cost = (
+        carrier.base_rate + (shipment.weight_kg * carrier.per_kg_rate)
+    ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     tracking_number = generate_tracking_number()
+
+    expected_delivery = shipment.expected_delivery
+    if expected_delivery.tzinfo is None:
+        expected_delivery = expected_delivery.replace(tzinfo=timezone.utc)
+    else:
+        expected_delivery = expected_delivery.astimezone(timezone.utc)
 
     new_shipment = models.Shipment(
         tracking_number=tracking_number,
@@ -71,7 +80,7 @@ def create_shipment(shipment: schemas.ShipmentCreate, db: Session = Depends(get_
         destination_pin=shipment.destination_pin,
         shipping_cost=shipping_cost,
         current_status=ShipmentStatus.CREATED.value,
-        expected_delivery=shipment.expected_delivery,
+        expected_delivery=expected_delivery,
     )
 
     try:

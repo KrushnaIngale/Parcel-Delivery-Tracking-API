@@ -84,6 +84,12 @@ erDiagram
 6. **Open Swagger UI:**
    Visit `http://127.0.0.1:8000/docs` in your browser.
 
+7. **Run the Streamlit frontend (in a second terminal):**
+   ```powershell
+   streamlit run frontend.py
+   ```
+   Then open `http://localhost:8501` in your browser.
+
 ---
 
 ## Example Requests (PowerShell)
