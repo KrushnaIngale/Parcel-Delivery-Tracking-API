@@ -1,0 +1,12 @@
+# Virtual environment
+venv/
+
+# Environment variables (contains real database password)
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Pytest cache
+.pytest_cache/
